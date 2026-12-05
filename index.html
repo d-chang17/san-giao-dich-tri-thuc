@@ -172,9 +172,22 @@ if(ev){if(ev.gm)g*=ev.gm;if(ev.sym===y)g=ev.bad?(g>0?g*.5:g*1.5):(g>0?g*1.5:g)}g
 function next(){S.q++;save();$('cash').textContent=fmt(S.cash);const b=document.createElement('button');b.className='go';b.textContent=S.q>=20?'XEM KẾT QUẢ':'VÒNG TIẾP THEO ▶';b.onclick=startQ;$('tips').appendChild(b)}
 function finish(){S.done=true;save();show('s-end');renderFin()}
 $('bgo').onclick=()=>{const n=$('nm').value.trim();if(!n)return;if(!db||!uid)$('sub').textContent='Chế độ ngoại tuyến: không có bảng xếp hạng chung.';S.name=n;S.q=0;S.cash=20000;S.seed=Math.random()*2147483647|0;mk();save();show('s-game');startQ()};
+
+// ===== FIREBASE (REST) =====
+const CFG={apiKey:'AIzaSyD8Q9aHyk4T5n2iw8NL-z90-3wClNIF5iI',databaseURL:'https://san-giao-dich-tri-thuc-default-rtdb.asia-southeast1.firebasedatabase.app'};
+let ap=null,pollNow=null;
+function auth(){return ap||(ap=auth0().finally(()=>{ap=null}))}
+async function auth0(){let t=null;try{t=JSON.parse(localStorage.getItem('fba')||'null')}catch(e){}
+if(t&&t.exp>Date.now()+60000)return t;let r;
+if(t&&t.rt){r=await fetch('https://securetoken.googleapis.com/v1/token?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(t.rt)}).then(x=>x.json());t=r.id_token?{idToken:r.id_token,rt:r.refresh_token,localId:r.user_id,exp:Date.now()+r.expires_in*1000}:null}
+if(!t){r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'}).then(x=>x.json());if(!r.idToken)throw new Error('auth');t={idToken:r.idToken,rt:r.refreshToken,localId:r.localId,exp:Date.now()+r.expiresIn*1000}}
+try{localStorage.setItem('fba',JSON.stringify(t))}catch(e){}return t}
+async function fb(path,method,body){const a=await auth();const r=await fetch(CFG.databaseURL.replace(/\/$/,'')+'/'+path+'.json?auth='+a.idToken,{method,body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
+function mkdb(){return{collection:n=>({doc:id=>({set:async d=>{await fb(n+'/'+id,'PUT',d);if(pollNow)pollNow()},delete:()=>fb(n+'/'+id,'DELETE')}),
+onSnapshot:(cb,er)=>{pollNow=async()=>{try{const o=await fb(n,'GET')||{};cb({docs:Object.entries(o).map(([id,v])=>({id,data:()=>v}))})}catch(e){er&&er(e)}};pollNow();setInterval(pollNow,3000)}})}}
 (async()=>{
- let user=null;try{user=await claude.use('user');db=await claude.use('db')}catch(e){}
- if(user&&db){try{uid=await user.id()}catch(e){}}
+ let user=null;try{const a=await auth();uid=a.localId;db=mkdb();user={isOwner:async()=>{if(location.hash!=='#admin')return false;const c=prompt('Nhập mã quản trị:');if(!c)return false;try{await fb('admins/'+uid,'PUT',c);return true}catch(e){alert('Mã quản trị không đúng.');return false}}}}catch(e){db=null}
+ 
  try{const own=await(user.isOwner?user.isOwner():claude.user.isOwner());if(own){host=true;const b=$('rs'),L0='⟲ RESET TRÒ CHƠI (chỉ chủ sở hữu)';b.classList.remove('hide');let c=0,tmo;b.onclick=async()=>{if(!c){c=1;b.textContent='⚠ BẤM LẦN NỪ ĐỂ XÓA TOÀN BỘ NGƯỜI CHƠI';tmo=setTimeout(()=>{c=0;b.textContent=L0},5000);return}clearTimeout(tmo);b.disabled=true;b.textContent='Đang reset...';try{await Promise.all(players.map(p=>db.collection('players').doc(p.id).delete()))}catch(e){b.textContent='Reset lỗi, thử lại';b.disabled=false;c=0;return}b.textContent='Đã reset';setTimeout(()=>location.reload(),600)}}}catch(e){}
  if(!db||!uid){$('sub').textContent='Chạy ngoại tuyến (không lưu được bảng xếp hạng).';show('s-name');return}
  $('sub').textContent='Đã kết nối sàn · mỗi người chơi một lần';
