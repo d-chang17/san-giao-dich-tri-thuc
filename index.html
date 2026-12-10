@@ -43,13 +43,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 6px;b
 <div class="mu" id="sub">Đang kết nối sàn...</div>
 
 <div class="pn hide" id="s-name"><h2>Đăng ký nhà đầu tư</h2>
-<p>Vốn khởi điểm <b>20.000 việt kim</b>. Trả lời đúng để nhận tin nội bộ, nhanh thì lợi nhuận cao. Mỗi người <b>chỉ được chơi một lần</b>.</p>
+<p>Vốn khởi điểm <b>20.000 việt kim</b>. Trả lời đúng để nhận tin nội bộ, nhanh thì lợi nhuận cao. Cả ván chơi tối đa <b>5 phút</b>; hết giờ một câu mà chưa chọn thì tính là sai. Mỗi người <b>chỉ được chơi một lần</b>.</p>
 <input id="nm" maxlength="20" placeholder="Tên nhà đầu tư của bạn"><button class="go" id="bgo">VÀO SÀN</button></div>
 
 <div class="pn hide" id="s-full"><h2>Sàn đã đủ 100 nhà đầu tư</h2><p>Rất tiếc, bạn không thể tham gia nữa. Bạn vẫn có thể xem bảng xếp hạng bên dưới.</p></div>
 
 <div class="hide" id="s-game">
-<div class="pn hud"><div><small>SỐ DƯ (VK)</small><span class="og" id="cash"></span></div><div><small>VÒNG</small><span class="og" id="rd"></span></div><div><small>HỆ SỐ LỢI NHUẬN</small><span class="og" id="mult"></span></div></div>
+<div class="pn hud" style="grid-template-columns:repeat(4,1fr)"><div><small>SỐ DƯ (VK)</small><span class="og" id="cash"></span></div><div><small>VÒNG</small><span class="og" id="rd"></span></div><div><small>HỆ SỐ LỢI NHUẬN</small><span class="og" id="mult"></span></div><div><small>THỜI GIAN CÒN</small><span class="og" id="gt">5:00</span></div></div>
 <div class="pn"><span class="tag" id="sec"></span>
 <div class="bar"><i id="tb"></i></div><div id="evb"></div>
 <h2 id="qt" style="font-size:17px;line-height:1.5"></h2><div id="opts"></div>
@@ -86,6 +86,10 @@ const Q2=[
 ['X','Theo tư tưởng của Lênin, quyền dân tộc tự quyết phải gắn với sự liên hiệp tự nguyện và bình đẳng giữa các dân tộc. Xét trong bối cảnh Việt Nam có 54 dân tộc cùng sinh sống trong một quốc gia thống nhất, cách vận dụng nào thể hiện đầy đủ nhất tinh thần đó?',['Bảo đảm quyền giữ gìn bản sắc văn hóa và phát triển của từng dân tộc, đồng thời củng cố quyền làm chủ chung trong một quốc gia độc lập, thống nhất; không đồng nhất quyền tự quyết với việc thành lập các quốc gia riêng biệt.','Tạo điều kiện để mỗi dân tộc xây dựng một hệ thống chính trị và cơ chế quản lý lãnh thổ độc lập nhằm bảo đảm quyền tự quyết tuyệt đối.','Đặt lợi ích của quốc gia lên trên mọi quyền lợi của từng dân tộc, kể cả quyền giữ gìn bản sắc văn hóa riêng.','Chỉ bảo đảm quyền tự quyết về văn hóa, không cần quan tâm đến quyền tham gia phát triển kinh tế và chính trị của các dân tộc.'],0],
 ['X','Một quốc gia có chính sách dân tộc toàn diện trên cả năm lĩnh vực: chính trị, kinh tế, văn hóa, xã hội và an ninh – quốc phòng. Tuy nhiên, việc triển khai còn hạn chế do thiếu sự tham gia thực chất của người dân địa phương, một số chính sách chưa phù hợp với điều kiện từng vùng và nguồn lực đầu tư chưa tạo được sinh kế lâu dài. Đâu là giải pháp thể hiện tư duy tổng hợp và sâu sắc nhất?',['Tăng ngân sách hỗ trợ, giữ nguyên phương thức triển khai để bảo đảm tính nhất quán của chính sách.','Tập trung vào an ninh – quốc phòng trước, sau đó mới xem xét các vấn đề kinh tế, văn hóa và xã hội.','Phân quyền hoàn toàn cho từng cộng đồng dân tộc tự quyết định chính sách riêng, không cần sự điều phối chung của Nhà nước.','Giữ vững nguyên tắc bình đẳng, đoàn kết; tăng cường sự tham gia của người dân, điều chỉnh giải pháp theo đặc thù địa phương và kết hợp hỗ trợ với phát triển nội lực, đồng thời gắn phát triển kinh tế – xã hội với bảo đảm an ninh quốc gia.'],3]];
 let cur=0,QS=[];
+let adv=null,gtm=null;const GT=300000,LIM=()=>S.q<5?15:S.q<10?20:S.q<15?25:30;
+function fmtT(ms){const s=Math.ceil(Math.max(0,ms)/1000);return (s/60|0)+':'+String(s%60).padStart(2,'0')}
+function gt0(){if(gtm)return;gtm=setInterval(()=>{if(S.done||!S.st)return;const r=GT-(Date.now()-S.st);$('gt').textContent=fmtT(r);if(r<=0)timeUp()},250)}
+function timeUp(){if(S.done)return;clearInterval(tm);clearTimeout(adv);$('ev').classList.add('hide');S.to=1;S.q=20;finish()}
 let host=false;function obs(){const L=[...players].sort((a,b)=>b.cash-a.cash),d=L.filter(p=>p.done).length,av=L.length?L.reduce((s,p)=>s+p.cash,0)/L.length:0;$('o1').textContent=L.length+'/100';$('o2').textContent=d+'/'+L.length;$('o3').textContent=fmt(av);const tb=$('ob');tb.textContent='';L.forEach((p,i)=>{const tr=document.createElement('tr');[i+1,p.name,p.done?'Hoàn thành':'Vòng '+Math.min(p.q+1,20)+'/20',fmt(p.cash)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)})}
 let had=false;function mk(){QS=Q2.slice();return;let a=S.seed||1;const r=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};QS=[];for(let k=0;k<4;k++){const p=[...Q.slice(5*k,5*k+5),...Q2.slice(5*k,5*k+5)];for(let i=9;i>0;i--){const j=r()*(i+1)|0;[p[i],p[j]]=[p[j],p[i]]}QS.push(...p.slice(0,5))}}
 const Q=[
@@ -139,7 +143,7 @@ let S={cash:20000,q:0,name:'',done:false},uid=null,db=null,t0=0,tm=null,m=1,play
 const TT=['🦈 Cá Mập Phố Wall','🐺 Sói Già Thị Trường','🦅 Mắt Diều Hâu','🎯 Thợ Săn Cơ Hội','🛡️ Nhà Đầu Tư Kiên Định'];
 const EV=[{t:'SÀN BIẾN ĐỘNG MẠNH',d:'Mọi lãi và lỗ vòng này nhân 1.5.',gm:1.5},{t:'THUẾ GIAO DỊCH',d:'Hệ thống trừ ngay 300 VK phí.',cash:-300},{t:'BƠM THANH KHOẢN',d:'Bạn nhận 400 VK hỗ trợ từ quỹ ổn định.',cash:400},{t:'KHỦNG HOẢNG NGÀNH ECO',d:'Mã ECO vòng này: lãi giảm một nửa, lỗ tăng 1.5 lần.',sym:'ECO',bad:1},{t:'CƠN SỐT NGÀNH CUL',d:'Mã CUL vòng này: lãi tăng 1.5 lần.',sym:'CUL'}];
 let ev=null;
-function renderFin(){const L=[...players].sort((a,b)=>b.cash-a.cash),k=L.findIndex(p=>p.id===uid);$('fin').textContent=S.name+', tổng tài sản cuối cùng: '+fmt(S.cash)+' việt kim.'+(k>=0?' Hạng hiện tại: #'+(k+1)+(k<5?' · Danh hiệu: '+TT[k]:'')+'.':'')}
+function renderFin(){const L=[...players].sort((a,b)=>b.cash-a.cash),k=L.findIndex(p=>p.id===uid);$('fin').textContent=(S.to?'⏰ Hết 5 phút! ':'')+S.name+', tổng tài sản cuối cùng: '+fmt(S.cash)+' việt kim.'+(k>=0?' Hạng hiện tại: #'+(k+1)+(k<5?' · Danh hiệu: '+TT[k]:'')+'.':'')}
 function popup(e){ev=e;$('evt').textContent=e.t;$('evd').textContent=e.d;$('ev').classList.remove('hide')}
 $('evo').onclick=()=>{$('ev').classList.add('hide');if(ev.cash){S.cash+=ev.cash;$('cash').textContent=fmt(S.cash)}$('evb').textContent='📢 '+ev.t+' — '+ev.d;go()};
 // ticker trang trí
@@ -147,18 +151,18 @@ const sy=Object.keys(SEC),px={};sy.forEach(s=>px[s]=100+Math.random()*50);
 function tick(){$('tick').innerHTML=sy.map(s=>{const d=(Math.random()-.48)*2;px[s]+=d;return `<span><b>${s}</b> ${px[s].toFixed(2)} <span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'}${Math.abs(d).toFixed(2)}</span></span>`}).join('')}
 tick();setInterval(tick,2500);
 function show(id){['s-name','s-full','s-game','s-end','s-obs'].forEach(x=>$(x).classList.toggle('hide',x!==id))}
-function save(){if(!db||!uid)return;db.collection('players').doc(uid).set({name:S.name,cash:Math.round(S.cash),q:S.q,done:S.q>=20,seed:S.seed||1,ts:Date.now()}).catch(()=>{$('sub').textContent='Không lưu được dữ liệu lên sàn.'})}
+function save(){if(!db||!uid)return;db.collection('players').doc(uid).set({name:S.name,cash:Math.round(S.cash),q:S.q,done:S.q>=20,seed:S.seed||1,st:S.st||Date.now(),ts:Date.now()}).catch(()=>{$('sub').textContent='Không lưu được dữ liệu lên sàn.'})}
 function board(){const L=[...players].sort((a,b)=>b.cash-a.cash),tb=$('lb');tb.textContent='';
 L.slice(0,10).forEach((p,i)=>row(p,i+1));const k=L.findIndex(p=>p.id===uid);if(k>=10)row(L[k],k+1);
 $('cnt').textContent=players.length+'/100 nhà đầu tư đã tham gia';if(host)obs();if(S.done)renderFin();
 function row(p,r){const tr=document.createElement('tr');if(p.id===uid)tr.className='me';[r,p.name+(p.done?'':' (đang chơi)'),r<=5?TT[r-1]:'—',fmt(p.cash)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)}}
-function startQ(){if(S.q>=20)return finish();const[s,t,o,a]=QS[S.q];$('cash').textContent=fmt(S.cash);$('rd').textContent=(S.q+1)+'/20';
+function startQ(){clearTimeout(adv);if(S.q>=20)return finish();gt0();const[s,t,o,a]=QS[S.q];$('cash').textContent=fmt(S.cash);$('rd').textContent=(S.q+1)+'/20';
 $('sec').textContent='Câu '+(S.q+1)+' · '+['Nhận biết','Thông hiểu','Vận dụng','Vận dụng cao'][S.q/5|0];$('qt').textContent=t;$('msg').textContent='';$('tips').textContent='';$('qt').classList.remove('hide');$('opts').classList.remove('hide');
 const ob=$('opts');ob.textContent='';const ord=[0,1,2,3].sort(()=>Math.random()-.5);cur=ord.indexOf(a);ord.forEach((j,i)=>{const b=document.createElement('button');b.textContent=String.fromCharCode(65+i)+'. '+o[j];b.onclick=()=>answer(i);ob.appendChild(b)});
 clearInterval(tm);ev=null;$('evb').textContent='';const e=(S.q>0&&Math.random()<.35)?EV[Math.random()*EV.length|0]:null;if(e)popup(e);else go()}
-function go(){t0=Date.now();clearInterval(tm);tm=setInterval(()=>{m=Math.max(.3,1-(Date.now()-t0)/(1000*(S.q<5?25:S.q<10?40:S.q<15?55:75)));$('mult').textContent='x'+m.toFixed(2);$('tb').style.width=(m*100)+'%'},100)}
+function go(){t0=Date.now();clearInterval(tm);tm=setInterval(()=>{const el=(Date.now()-t0)/1000,L=LIM();if(el>=L){answer(-1);return}m=Math.max(.3,1-.7*el/L);$('mult').textContent='x'+m.toFixed(2);$('tb').style.width=((1-el/L)*100)+'%'},100)}
 function answer(i){clearInterval(tm);const[s,,o,a]=QS[S.q];$('qt').classList.add('hide');$('opts').classList.add('hide');
-if(i!==cur){$('msg').innerHTML='<p class="no">✖ Sai rồi! Đáp án đúng: '+'</p>';$('msg').firstChild.append(o[a]+'. Bạn bỏ lỡ tin nội bộ vòng này.');return next()}
+if(i!==cur){$('msg').innerHTML='<p class="no">'+(i<0?'⏰ Hết giờ, tính là sai!':'✖ Sai rồi!')+' Đáp án đúng: </p>';$('msg').firstChild.append(o[a]+'. Bạn bỏ lỡ tin nội bộ vòng này.');next();if(i<0)adv=setTimeout(startQ,3000);return}
 $('msg').innerHTML='<p class="ok">✔ Chính xác! Hệ số lợi nhuận chốt: x'+m.toFixed(2)+'. Tin cơ hội vừa rơi xuống 2 mã – chọn một mã để mua 1.000 VK:</p>';
 const bx=$('tips'),sy2=[...sy].sort(()=>Math.random()-.5),lead=players.length>1&&S.q>=3&&S.cash>=Math.max(...players.filter(p=>p.id!==uid).map(p=>p.cash));
 const ks=lead&&Math.random()<.5?['r','r']:['s','r'];
@@ -171,29 +175,29 @@ else if(Math.random()<.5){g=1000*(.5+Math.random()*.5)*m;w='Tin mạo hiểm –
 if(ev){if(ev.gm)g*=ev.gm;if(ev.sym===y)g=ev.bad?(g>0?g*.5:g*1.5):(g>0?g*1.5:g)}g=Math.max(g,-1000);S.cash+=g;const p=document.createElement('p');p.className=g>=0?'ok':'no';p.textContent=y+' · '+w+': '+(g>=0?'+':'')+fmt(g)+' VK';bx.appendChild(p);next()}
 function next(){S.q++;save();$('cash').textContent=fmt(S.cash);const b=document.createElement('button');b.className='go';b.textContent=S.q>=20?'XEM KẾT QUẢ':'VÒNG TIẾP THEO ▶';b.onclick=startQ;$('tips').appendChild(b)}
 function finish(){S.done=true;save();show('s-end');renderFin()}
-$('bgo').onclick=()=>{const n=$('nm').value.trim();if(!n)return;if(!db||!uid)$('sub').textContent='Chế độ ngoại tuyến: không có bảng xếp hạng chung.';S.name=n;S.q=0;S.cash=20000;S.seed=Math.random()*2147483647|0;mk();save();show('s-game');startQ()};
+$('bgo').onclick=()=>{const n=$('nm').value.trim();if(!n)return;if(!db||!uid)$('sub').textContent='Chế độ ngoại tuyến: không có bảng xếp hạng chung.';S.name=n;S.q=0;S.cash=20000;S.seed=Math.random()*2147483647|0;S.st=Date.now();mk();save();show('s-game');startQ()};
 
 // ===== FIREBASE (REST) =====
 const CFG={apiKey:'AIzaSyD8Q9aHyk4T5n2iw8NL-z90-3wClNIF5iI',databaseURL:'https://san-giao-dich-tri-thuc-default-rtdb.asia-southeast1.firebasedatabase.app'};
-let ap=null,pollNow=null;
+let ap=null,pollNow=null,ferr='';
 function auth(){return ap||(ap=auth0().finally(()=>{ap=null}))}
 async function auth0(){let t=null;try{t=JSON.parse(localStorage.getItem('fba')||'null')}catch(e){}
 if(t&&t.exp>Date.now()+60000)return t;let r;
 if(t&&t.rt){r=await fetch('https://securetoken.googleapis.com/v1/token?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(t.rt)}).then(x=>x.json());t=r.id_token?{idToken:r.id_token,rt:r.refresh_token,localId:r.user_id,exp:Date.now()+r.expires_in*1000}:null}
-if(!t){r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'}).then(x=>x.json());if(!r.idToken)throw new Error('auth');t={idToken:r.idToken,rt:r.refreshToken,localId:r.localId,exp:Date.now()+r.expiresIn*1000}}
+if(!t){r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'}).then(x=>x.json());if(!r.idToken)throw new Error((r.error&&r.error.message)||'auth');t={idToken:r.idToken,rt:r.refreshToken,localId:r.localId,exp:Date.now()+r.expiresIn*1000}}
 try{localStorage.setItem('fba',JSON.stringify(t))}catch(e){}return t}
 async function fb(path,method,body){const a=await auth();const r=await fetch(CFG.databaseURL.replace(/\/$/,'')+'/'+path+'.json?auth='+a.idToken,{method,body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
 function mkdb(){return{collection:n=>({doc:id=>({set:async d=>{await fb(n+'/'+id,'PUT',d);if(pollNow)pollNow()},delete:()=>fb(n+'/'+id,'DELETE')}),
 onSnapshot:(cb,er)=>{pollNow=async()=>{try{const o=await fb(n,'GET')||{};cb({docs:Object.entries(o).map(([id,v])=>({id,data:()=>v}))})}catch(e){er&&er(e)}};pollNow();setInterval(pollNow,3000)}})}}
 (async()=>{
- let user=null;try{const a=await auth();uid=a.localId;db=mkdb();user={isOwner:async()=>{if(location.hash!=='#admin')return false;const c=prompt('Nhập mã quản trị:');if(!c)return false;try{await fb('admins/'+uid,'PUT',c);return true}catch(e){alert('Mã quản trị không đúng.');return false}}}}catch(e){db=null}
+ let user=null;try{const a=await auth();uid=a.localId;db=mkdb();user={isOwner:async()=>{if(location.hash!=='#admin')return false;const c=prompt('Nhập mã quản trị:');if(!c)return false;try{await fb('admins/'+uid,'PUT',c);return true}catch(e){alert('Mã quản trị không đúng.');return false}}}}catch(e){db=null;ferr=e.message||String(e)}
  
  try{const own=await(user.isOwner?user.isOwner():claude.user.isOwner());if(own){host=true;const b=$('rs'),L0='⟲ RESET TRÒ CHƠI (chỉ chủ sở hữu)';b.classList.remove('hide');let c=0,tmo;b.onclick=async()=>{if(!c){c=1;b.textContent='⚠ BẤM LẦN NỪ ĐỂ XÓA TOÀN BỘ NGƯỜI CHƠI';tmo=setTimeout(()=>{c=0;b.textContent=L0},5000);return}clearTimeout(tmo);b.disabled=true;b.textContent='Đang reset...';try{await Promise.all(players.map(p=>db.collection('players').doc(p.id).delete()))}catch(e){b.textContent='Reset lỗi, thử lại';b.disabled=false;c=0;return}b.textContent='Đã reset';setTimeout(()=>location.reload(),600)}}}catch(e){}
- if(!db||!uid){$('sub').textContent='Chạy ngoại tuyến (không lưu được bảng xếp hạng).';show('s-name');return}
+ if(!db||!uid){$('sub').textContent='Chạy ngoại tuyến (không lưu được bảng xếp hạng).'+(ferr?' Lỗi: '+ferr:'');show('s-name');return}
  $('sub').textContent='Đã kết nối sàn · mỗi người chơi một lần';
  db.collection('players').onSnapshot(s=>{players=s.docs.map(d=>({id:d.id,...d.data()}));board();
   const hv=players.some(p=>p.id===uid);if(hv)had=true;else if(had){location.reload();return}if(ready)return;ready=true;if(host){$('sub').textContent='Chế độ quan sát · chủ trò chơi';show('s-obs');obs();return}mine=players.find(p=>p.id===uid);
-  if(mine){S={name:mine.name,cash:mine.cash,q:mine.q,done:mine.done,seed:mine.seed||1};mk();if(S.done||S.q>=20)return finish();show('s-game');startQ()}
+  if(mine){S={name:mine.name,cash:mine.cash,q:mine.q,done:mine.done,seed:mine.seed||1,st:mine.st||Date.now()};mk();if(!S.done&&Date.now()-S.st>=GT){S.to=1;S.q=20}if(S.done||S.q>=20)return finish();show('s-game');startQ()}
   else if(players.length>=100)show('s-full');else show('s-name')},()=>{$('sub').textContent='Không đọc được dữ liệu sàn.';show('s-name')});
 })();
 </script></body></html>
