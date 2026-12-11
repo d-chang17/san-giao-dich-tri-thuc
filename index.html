@@ -162,7 +162,7 @@ const ob=$('opts');ob.textContent='';const ord=[0,1,2,3].sort(()=>Math.random()-
 clearInterval(tm);ev=null;$('evb').textContent='';const e=(S.q>0&&Math.random()<.35)?EV[Math.random()*EV.length|0]:null;if(e)popup(e);else go()}
 function go(){t0=Date.now();clearInterval(tm);tm=setInterval(()=>{const el=(Date.now()-t0)/1000,L=LIM();if(el>=L){answer(-1);return}m=Math.max(.3,1-.7*el/L);$('mult').textContent='x'+m.toFixed(2);$('tb').style.width=((1-el/L)*100)+'%'},100)}
 function answer(i){clearInterval(tm);const[s,,o,a]=QS[S.q];$('qt').classList.add('hide');$('opts').classList.add('hide');
-if(i!==cur){$('msg').innerHTML='<p class="no">'+(i<0?'⏰ Hết giờ, tính là sai!':'✖ Sai rồi!')+' Đáp án đúng: </p>';$('msg').firstChild.append(o[a]+'. Bạn bỏ lỡ tin nội bộ vòng này.');next();if(i<0)adv=setTimeout(startQ,3000);return}
+if(i!==cur){$('msg').innerHTML=i<0?'<p class="no">⏰ Hết giờ! Câu này bị bỏ trống: không có đáp án, không tính điểm và không có tin đầu tư.</p>':'<p class="no">✖ Sai rồi! Đáp án đúng: </p>';if(i>=0)$('msg').firstChild.append(o[a]+'. Bạn bỏ lỡ tin nội bộ vòng này.');next();if(i<0)adv=setTimeout(startQ,3000);return}
 $('msg').innerHTML='<p class="ok">✔ Chính xác! Hệ số lợi nhuận chốt: x'+m.toFixed(2)+'. Tin cơ hội vừa rơi xuống 2 mã – chọn một mã để mua 1.000 VK:</p>';
 const bx=$('tips'),sy2=[...sy].sort(()=>Math.random()-.5),lead=players.length>1&&S.q>=3&&S.cash>=Math.max(...players.filter(p=>p.id!==uid).map(p=>p.cash));
 const ks=lead&&Math.random()<.5?['r','r']:['s','r'];
